@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyCPKEo-x3_mKK6ZW4vpCb49TFggv1JekqE</string>
+	<key>GCM_SENDER_ID</key>
+	<string>111272824376</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>-45.CAFMField</string>
+	<key>PROJECT_ID</key>
+	<string>cafm-field</string>
+	<key>STORAGE_BUCKET</key>
+	<string>cafm-field.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true/>
+	<key>IS_GCM_ENABLED</key>
+	<true/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:111272824376:ios:6c8a65e98984b586b8e0cd</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is needed to capture asset photos</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Photo library access to upload issue images</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location is needed to set asset positions and verify work area</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Location is needed for geofence monitoring</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID provides secure sign-in</string>
+</dict>
+</plist>
