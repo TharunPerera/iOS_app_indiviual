@@ -48,6 +48,41 @@ class TechnicianViewModel: ObservableObject {
         } catch { setError(error) }
     }
 
+//    func createAsset(name: String, category: String, serial: String?, notes: String?, contractId: String, contractName: String, companyId: String, companyName: String, location: CLLocationCoordinate2D) async -> String? {
+//        isLoading = true
+//        do {
+//            let num = try await fs.getNextNumber(for: "assets")
+//            let prefix = companyName.prefix(3).uppercased()
+//            let catPrefix = category.prefix(3).uppercased()
+//            let tag = "\(prefix)-\(catPrefix)-\(String(format: "%05d", num))"
+//
+//            let asset = Asset(
+//                assetName: name,
+//                assetTag: tag,
+//                category: category,
+//                serialNumber: serial,
+//                notes: notes,
+//                contractId: contractId,
+//                contractName: contractName,
+//                companyId: companyId,
+//                companyName: companyName,
+//                latitude: location.latitude,
+//                longitude: location.longitude,
+//                status: "ACTIVE",
+//                createdBy: uid
+//            )
+//            let assetId = try await fs.createAsset(asset)
+//            // Store QR data = assetId
+//            try await fs.updateAssetQR(assetId: assetId, qrData: assetId)
+//            await loadAssets()
+//            setSuccess("Asset created: \(tag)")
+//            isLoading = false
+//            return assetId
+//        } catch { setError(error) }
+//        isLoading = false
+//        return nil
+//    }
+
     func createAsset(name: String, category: String, serial: String?, notes: String?, contractId: String, contractName: String, companyId: String, companyName: String, location: CLLocationCoordinate2D) async -> String? {
         isLoading = true
         do {
@@ -55,34 +90,41 @@ class TechnicianViewModel: ObservableObject {
             let prefix = companyName.prefix(3).uppercased()
             let catPrefix = category.prefix(3).uppercased()
             let tag = "\(prefix)-\(catPrefix)-\(String(format: "%05d", num))"
-
-            let asset = Asset(
-                assetName: name,
-                assetTag: tag,
-                category: category,
-                serialNumber: serial,
-                notes: notes,
-                contractId: contractId,
-                contractName: contractName,
-                companyId: companyId,
-                companyName: companyName,
-                latitude: location.latitude,
-                longitude: location.longitude,
-                status: "ACTIVE",
-                createdBy: uid
-            )
-            let assetId = try await fs.createAsset(asset)
-            // Store QR data = assetId
-            try await fs.updateAssetQR(assetId: assetId, qrData: assetId)
+            
+            let currentUser = Auth.auth().currentUser
+            let technicianName = currentUser?.displayName ?? "\(currentUser?.email?.components(separatedBy: "@").first ?? "Technician")"
+            
+            var dict: [String: Any] = [
+                "name": name,
+                "assetTag": tag,
+                "assetType": category,
+                "contractId": contractId,
+                "contractName": contractName,
+                "companyId": companyId,
+                "companyName": companyName,
+                "latitude": location.latitude,
+                "longitude": location.longitude,
+                "status": "ACTIVE",
+                "createdBy": uid,
+                "technicianUID": uid,
+                "technicianName": technicianName,
+                "createdAt": FieldValue.serverTimestamp()
+            ]
+            if let serial = serial { dict["serialNumber"] = serial }
+            if let notes = notes { dict["description"] = notes }
+            
+            let assetId = try await fs.createAssetWithDict(dict)
             await loadAssets()
             setSuccess("Asset created: \(tag)")
             isLoading = false
             return assetId
-        } catch { setError(error) }
-        isLoading = false
-        return nil
+        } catch {
+            setError(error)
+            isLoading = false
+            return nil
+        }
     }
-
+    
     func generateQRCode(for assetId: String) -> UIImage? {
         QRCodeService.shared.generate(from: assetId)
     }

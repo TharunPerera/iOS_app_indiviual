@@ -1,9 +1,9 @@
 
-// TenantViews.swift  ← THIS file needs the fix
+
+
 import SwiftUI
-import FirebaseCore        // ← Add this here
-import FirebaseFirestore
-// MARK: - Tenant Tab View
+import FirebaseCore
+import FirebaseFirestore// MARK: - Tenant Tab View
 struct TenantTabView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var vm = TenantViewModel()
@@ -151,9 +151,9 @@ struct TenantQRScanView: View {
                                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                                     Text("Asset found!").font(.headline)
                                 }
-                                LabeledContent("Name", value: asset.assetName)
+                                LabeledContent("Name", value: asset.name)  // FIXED: was asset.assetName
                                 LabeledContent("Tag", value: asset.assetTag)
-                                LabeledContent("Category", value: asset.category)
+                                LabeledContent("Category", value: asset.assetType)  // FIXED: was asset.category
 
                                 Button {
                                     showSubmitForm = true
@@ -211,9 +211,9 @@ struct SubmitWorkRequestView: View {
             Form {
                 if let asset {
                     Section("Asset") {
-                        LabeledContent("Name", value: asset.assetName)
+                        LabeledContent("Name", value: asset.name)  // FIXED: was asset.assetName
                         LabeledContent("Tag", value: asset.assetTag)
-                        LabeledContent("Category", value: asset.category)
+                        LabeledContent("Category", value: asset.assetType)  // FIXED: was asset.category
                     }
                 }
 

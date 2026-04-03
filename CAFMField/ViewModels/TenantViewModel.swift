@@ -76,6 +76,43 @@ class TenantViewModel: ObservableObject {
     }
 
     // MARK: - Submit Work Request
+//    func submitWorkRequest(asset: Asset?, description: String, priority: RequestPriority, images: [UIImage]) async {
+//        isLoading = true
+//        do {
+//            let user = try await fs.getUser(uid: uid)
+//            let num = try await fs.getNextNumber(for: "workRequests")
+//            let reqNum = String(format: "WR-%03d", num)
+//
+//            var imageUrls: [String] = []
+//            for img in images.prefix(2) {
+//                let url = try await CloudinaryService.shared.uploadImage(img, folder: "work-requests/\(reqNum)")
+//                imageUrls.append(url)
+//            }
+//
+//            let request = WorkRequest(
+//                requestNumber: reqNum,
+//                tenantId: uid,
+//                tenantName: user?.fullName ?? "",
+//                assetId: asset?.id,
+//                assetName: asset?.assetName,
+//                assetTag: asset?.assetTag,
+//                contractId: asset?.contractId ?? user?.contractId ?? "",
+//                companyId: asset?.companyId ?? user?.companyId ?? "",
+//                description: description,
+//                priority: priority,
+//                status: .PENDING,
+//                imageUrls: imageUrls
+//            )
+//            _ = try await fs.createWorkRequest(request)
+//            scannedAsset = nil
+//            await loadWorkRequests()
+//            await loadDashboard()
+//            setSuccess("Request \(reqNum) submitted!")
+//        } catch { setError(error) }
+//        isLoading = false
+//    }
+    
+    // MARK: - Submit Work Request
     func submitWorkRequest(asset: Asset?, description: String, priority: RequestPriority, images: [UIImage]) async {
         isLoading = true
         do {
@@ -94,7 +131,7 @@ class TenantViewModel: ObservableObject {
                 tenantId: uid,
                 tenantName: user?.fullName ?? "",
                 assetId: asset?.id,
-                assetName: asset?.assetName,
+                assetName: asset?.name,  // FIXED: was asset?.assetName, now asset?.name
                 assetTag: asset?.assetTag,
                 contractId: asset?.contractId ?? user?.contractId ?? "",
                 companyId: asset?.companyId ?? user?.companyId ?? "",

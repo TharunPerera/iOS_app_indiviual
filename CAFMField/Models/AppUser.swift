@@ -1,36 +1,3 @@
-//
-//import Foundation
-//import FirebaseFirestore
-//
-//enum UserRole: String, Codable, CaseIterable {
-//    case supervisor
-//    case technician
-//    case tenant
-//}
-//
-//struct AppUser: Identifiable, Codable {
-//    @DocumentID var id: String?
-//    var email: String
-//    var firstName: String
-//    var lastName: String
-//    var phone: String
-//    var role: UserRole
-//    var specialization: String?
-//    var companyId: String?
-//    var contractId: String?
-//    var isAvailable: Bool
-//    var fcmToken: String?
-//    var isActive: Bool
-//    @ServerTimestamp var createdAt: Timestamp?
-//
-//    var fullName: String { "\(firstName) \(lastName)" }
-//
-//    enum CodingKeys: String, CodingKey {
-//        case id, email, firstName, lastName, phone, role
-//        case specialization, companyId, contractId, isAvailable
-//        case fcmToken, isActive, createdAt
-//    }
-//}
 
 
 import Foundation

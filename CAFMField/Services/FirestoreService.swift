@@ -661,7 +661,7 @@ class FirestoreService {
     static let shared = FirestoreService()
     private let db = Firestore.firestore()
     private init() {}
-
+    
     // MARK: - User
     func getUser(uid: String) async throws -> AppUser? {
         let doc = try await db.collection("users").document(uid).getDocument()
@@ -679,7 +679,7 @@ class FirestoreService {
             return nil
         }
     }
-
+    
     // ═══════════════════════════════════════════════════════════════
     // FIX #1: Use raw dictionary instead of setData(from:)
     // The Codable encoder was silently failing because of
@@ -701,10 +701,10 @@ class FirestoreService {
         if let spec = user.specialization { data["specialization"] = spec }
         if let cid = user.companyId { data["companyId"] = cid }
         if let ctid = user.contractId { data["contractId"] = ctid }
-
+        
         try await db.collection("users").document(uid).setData(data)
         print("✅ Firestore document written for UID: \(uid) with data: \(data)")
-
+        
         // Verify it was actually written
         let verify = try await db.collection("users").document(uid).getDocument()
         if verify.exists {
@@ -713,12 +713,12 @@ class FirestoreService {
             print("❌ VERIFICATION FAILED: Document NOT found for \(uid)")
         }
     }
-
+    
     func updateFCMToken(_ token: String) async {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         try? await db.collection("users").document(uid).updateData(["fcmToken": token])
     }
-
+    
     func fetchTechnicians() async throws -> [AppUser] {
         let snap = try await db.collection("users")
             .whereField("role", isEqualTo: "technician")
@@ -726,7 +726,7 @@ class FirestoreService {
             .getDocuments()
         return snap.documents.compactMap { try? $0.data(as: AppUser.self) }
     }
-
+    
     func fetchTenants(companyId: String) async throws -> [AppUser] {
         let snap = try await db.collection("users")
             .whereField("role", isEqualTo: "tenant")
@@ -735,37 +735,37 @@ class FirestoreService {
             .getDocuments()
         return snap.documents.compactMap { try? $0.data(as: AppUser.self) }
     }
-
+    
     func updateTechnicianAvailability(uid: String, available: Bool) async throws {
         try await db.collection("users").document(uid).updateData(["isAvailable": available])
     }
-
+    
     // MARK: - Company
     func createCompany(_ company: Company) async throws -> String {
         let ref = try db.collection("companies").addDocument(from: company)
         return ref.documentID
     }
-
+    
     func fetchCompanies() async throws -> [Company] {
         let snap = try await db.collection("companies").order(by: "createdAt", descending: true).getDocuments()
         return snap.documents.compactMap { try? $0.data(as: Company.self) }
     }
-
+    
     func updateCompany(_ company: Company) async throws {
         guard let id = company.id else { return }
         try db.collection("companies").document(id).setData(from: company, merge: true)
     }
-
+    
     func deleteCompany(id: String) async throws {
         try await db.collection("companies").document(id).delete()
     }
-
+    
     // MARK: - Contract
     func createContract(_ contract: Contract) async throws -> String {
         let ref = try db.collection("contracts").addDocument(from: contract)
         return ref.documentID
     }
-
+    
     func fetchContracts(companyId: String? = nil) async throws -> [Contract] {
         var query: Query = db.collection("contracts").order(by: "createdAt", descending: true)
         if let cid = companyId {
@@ -774,69 +774,69 @@ class FirestoreService {
         let snap = try await query.getDocuments()
         return snap.documents.compactMap { try? $0.data(as: Contract.self) }
     }
-
+    
     func updateContract(_ contract: Contract) async throws {
         guard let id = contract.id else { return }
         try db.collection("contracts").document(id).setData(from: contract, merge: true)
     }
-
+    
     func deleteContract(id: String) async throws {
         try await db.collection("contracts").document(id).delete()
     }
-
+    
     // MARK: - Asset
     func createAsset(_ asset: Asset) async throws -> String {
         let ref = try db.collection("assets").addDocument(from: asset)
         return ref.documentID
     }
-
-    func fetchAssets(contractId: String? = nil) async throws -> [Asset] {
-        var query: Query = db.collection("assets").order(by: "createdAt", descending: true)
-        if let cid = contractId {
-            query = db.collection("assets").whereField("contractId", isEqualTo: cid)
-        }
-        let snap = try await query.getDocuments()
-        return snap.documents.compactMap { try? $0.data(as: Asset.self) }
-    }
-
+    
+//    func fetchAssets(contractId: String? = nil) async throws -> [Asset] {
+//        var query: Query = db.collection("assets").order(by: "createdAt", descending: true)
+//        if let cid = contractId {
+//            query = db.collection("assets").whereField("contractId", isEqualTo: cid)
+//        }
+//        let snap = try await query.getDocuments()
+//        return snap.documents.compactMap { try? $0.data(as: Asset.self) }
+//    }
+    
     func getAsset(id: String) async throws -> Asset? {
         let doc = try await db.collection("assets").document(id).getDocument()
         return try? doc.data(as: Asset.self)
     }
-
+    
     func updateAssetBoundary(assetId: String, coordinates: [[String: Double]]) async throws {
         try await db.collection("assets").document(assetId).updateData([
             "boundaryCoordinates": coordinates
         ])
     }
-
+    
     func updateAssetQR(assetId: String, qrData: String) async throws {
         try await db.collection("assets").document(assetId).updateData([
             "qrCodeData": qrData
         ])
     }
-
+    
     // MARK: - Checklist
     func createChecklist(_ checklist: Checklist) async throws -> String {
         let ref = try db.collection("checklists").addDocument(from: checklist)
         return ref.documentID
     }
-
+    
     func fetchChecklists() async throws -> [Checklist] {
         let snap = try await db.collection("checklists").order(by: "createdAt", descending: true).getDocuments()
         return snap.documents.compactMap { try? $0.data(as: Checklist.self) }
     }
-
+    
     func deleteChecklist(id: String) async throws {
         try await db.collection("checklists").document(id).delete()
     }
-
+    
     // MARK: - Work Request
     func createWorkRequest(_ request: WorkRequest) async throws -> String {
         let ref = try db.collection("workRequests").addDocument(from: request)
         return ref.documentID
     }
-
+    
     func fetchWorkRequests(status: RequestStatus? = nil) async throws -> [WorkRequest] {
         var query: Query = db.collection("workRequests").order(by: "createdAt", descending: true)
         if let s = status {
@@ -847,7 +847,7 @@ class FirestoreService {
         let snap = try await query.getDocuments()
         return snap.documents.compactMap { try? $0.data(as: WorkRequest.self) }
     }
-
+    
     func fetchTenantRequests(tenantId: String) async throws -> [WorkRequest] {
         let snap = try await db.collection("workRequests")
             .whereField("tenantId", isEqualTo: tenantId)
@@ -855,7 +855,7 @@ class FirestoreService {
             .getDocuments()
         return snap.documents.compactMap { try? $0.data(as: WorkRequest.self) }
     }
-
+    
     func updateWorkRequestStatus(id: String, status: RequestStatus, reviewedBy: String, comment: String) async throws {
         try await db.collection("workRequests").document(id).updateData([
             "status": status.rawValue,
@@ -864,13 +864,13 @@ class FirestoreService {
             "reviewedAt": FieldValue.serverTimestamp()
         ])
     }
-
+    
     // MARK: - Work Order
     func createWorkOrder(_ order: WorkOrder) async throws -> String {
         let ref = try db.collection("workOrders").addDocument(from: order)
         return ref.documentID
     }
-
+    
     func fetchWorkOrders(technicianId: String? = nil) async throws -> [WorkOrder] {
         var query: Query = db.collection("workOrders").order(by: "createdAt", descending: true)
         if let tid = technicianId {
@@ -881,7 +881,7 @@ class FirestoreService {
         let snap = try await query.getDocuments()
         return snap.documents.compactMap { try? $0.data(as: WorkOrder.self) }
     }
-
+    
     func fetchTenantWorkOrders(requestIds: [String]) async throws -> [WorkOrder] {
         guard !requestIds.isEmpty else { return [] }
         let batches = stride(from: 0, to: requestIds.count, by: 10).map {
@@ -896,19 +896,19 @@ class FirestoreService {
         }
         return orders
     }
-
+    
     func updateWorkOrder(id: String, data: [String: Any]) async throws {
         var d = data
         d["updatedAt"] = FieldValue.serverTimestamp()
         try await db.collection("workOrders").document(id).updateData(d)
     }
-
+    
     // MARK: - Spare Parts
     func createSparePartsRequest(_ req: SparePartsRequest) async throws -> String {
         let ref = try db.collection("sparePartsRequests").addDocument(from: req)
         return ref.documentID
     }
-
+    
     func fetchSparePartsRequests(workOrderId: String? = nil) async throws -> [SparePartsRequest] {
         var query: Query = db.collection("sparePartsRequests").order(by: "requestedAt", descending: true)
         if let woid = workOrderId {
@@ -919,7 +919,7 @@ class FirestoreService {
         let snap = try await query.getDocuments()
         return snap.documents.compactMap { try? $0.data(as: SparePartsRequest.self) }
     }
-
+    
     func updateSparePartStatus(id: String, status: String, reviewedBy: String, comment: String) async throws {
         try await db.collection("sparePartsRequests").document(id).updateData([
             "status": status,
@@ -928,12 +928,12 @@ class FirestoreService {
             "reviewedAt": FieldValue.serverTimestamp()
         ])
     }
-
+    
     // MARK: - Notifications
     func createNotification(_ notif: AppNotification) async throws {
         try db.collection("notifications").addDocument(from: notif)
     }
-
+    
     func fetchNotifications(userId: String) async throws -> [AppNotification] {
         let snap = try await db.collection("notifications")
             .whereField("userId", isEqualTo: userId)
@@ -942,11 +942,11 @@ class FirestoreService {
             .getDocuments()
         return snap.documents.compactMap { try? $0.data(as: AppNotification.self) }
     }
-
+    
     func markNotificationRead(id: String) async throws {
         try await db.collection("notifications").document(id).updateData(["isRead": true])
     }
-
+    
     func getNextNumber(for collection: String) async throws -> Int {
         let ref = db.collection("counters").document(collection)
         return try await db.runTransaction { transaction, _ -> Any? in
@@ -962,7 +962,7 @@ class FirestoreService {
             }
         } as? Int ?? 0
     }
-
+    
     // MARK: - Dashboard Stats
     func getWorkRequestCount(status: RequestStatus) async throws -> Int {
         let snap = try await db.collection("workRequests")
@@ -970,14 +970,14 @@ class FirestoreService {
             .getDocuments()
         return snap.count
     }
-
+    
     func getWorkOrderCount(status: OrderStatus) async throws -> Int {
         let snap = try await db.collection("workOrders")
             .whereField("status", isEqualTo: status.rawValue)
             .getDocuments()
         return snap.count
     }
-
+    
     func getTechnicianOrderCount(techId: String, status: OrderStatus) async throws -> Int {
         let snap = try await db.collection("workOrders")
             .whereField("technicianId", isEqualTo: techId)
@@ -985,7 +985,7 @@ class FirestoreService {
             .getDocuments()
         return snap.count
     }
-
+    
     // MARK: - Real-time Listener
     func listenToNotifications(userId: String, onChange: @escaping ([AppNotification]) -> Void) -> ListenerRegistration {
         return db.collection("notifications")
@@ -998,4 +998,47 @@ class FirestoreService {
                 onChange(notifs)
             }
     }
+    
+    // MARK: - Asset with Dictionary (add this method)
+    func createAssetWithDict(_ dict: [String: Any]) async throws -> String {
+        let ref = try await db.collection("assets").addDocument(data: dict)
+        return ref.documentID
+    }
+
+    // MARK: - Boundaries (add these methods)
+    func fetchBoundaries(assetId: String) async throws -> [Boundary] {
+        let snap = try await db.collection("boundaries")
+            .whereField("assetId", isEqualTo: assetId)
+            .getDocuments()
+        return snap.documents.compactMap { try? $0.data(as: Boundary.self) }
+    }
+
+    func saveBoundary(_ boundary: Boundary) async throws -> String {
+        let ref = try db.collection("boundaries").addDocument(from: boundary)
+        return ref.documentID
+    }
+
+    func deleteBoundary(id: String) async throws {
+        try await db.collection("boundaries").document(id).delete()
+    }
+
+    func deleteAllBoundaries(assetId: String) async throws {
+        let snap = try await db.collection("boundaries")
+            .whereField("assetId", isEqualTo: assetId)
+            .getDocuments()
+        for doc in snap.documents {
+            try await doc.reference.delete()
+        }
+    }
+
+    // MARK: - Update fetchAssets to handle both formats
+    func fetchAssets(contractId: String? = nil) async throws -> [Asset] {
+        var query: Query = db.collection("assets").order(by: "createdAt", descending: true)
+        if let cid = contractId {
+            query = db.collection("assets").whereField("contractId", isEqualTo: cid)
+        }
+        let snap = try await query.getDocuments()
+        return snap.documents.compactMap { try? $0.data(as: Asset.self) }
+    }
+    
 }
