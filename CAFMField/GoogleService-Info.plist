@@ -36,5 +36,7 @@
 	<string>Location is needed for geofence monitoring</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID provides secure sign-in</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This app needs access to save images for assets and reports</string>
 </dict>
 </plist>

@@ -1041,4 +1041,11 @@ class FirestoreService {
         return snap.documents.compactMap { try? $0.data(as: Asset.self) }
     }
     
+    // MARK: - Update user profile
+        /// Updates only the supplied fields on a user document.
+        /// Called from EditProfileView (ProfileViews.swift).
+        func updateUserProfile(uid: String, data: [String: Any]) async throws {
+            try await db.collection("users").document(uid).updateData(data)
+        }
+    
 }
